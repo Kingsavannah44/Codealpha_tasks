@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<body style="font-family:sans-serif;max-width:600px;margin:auto;padding:20px;">
+  <h2 style="color:#f0ad00;">Order Confirmed — CodeAlpha</h2>
+  <p>Hi {{ order.first_name }},</p>
+  <p>Thank you for your order!</p>
+  <table width="100%" cellpadding="8" style="border-collapse:collapse;">
+    <tr style="background:#f8f9fa;">
+      <th align="left">Product</th><th align="right">Qty</th><th align="right">Price</th>
+    </tr>
+    {% for item in order.items.all %}
+    <tr style="border-bottom:1px solid #dee2e6;">
+      <td>{{ item.product_name }}</td>
+      <td align="right">{{ item.quantity }}</td>
+      <td align="right">${{ item.subtotal }}</td>
+    </tr>
+    {% endfor %}
+    <tr><td colspan="2" align="right"><strong>Total</strong></td><td align="right"><strong>${{ order.total }}</strong></td></tr>
+  </table>
+  <p><a href="{{ site_url }}/orders/{{ order.pk }}/" style="background:#f0ad00;padding:10px 20px;text-decoration:none;color:#000;border-radius:4px;">View Order</a></p>
+  <p style="color:#6c757d;font-size:12px;">CodeAlpha — www.codealpha.tech</p>
+</body>
+</html>

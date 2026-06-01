@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Order Confirmed #{{ order.pk }} — CodeAlpha{% endblock %}
+{% block newsletter %}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+
+      <!-- Success header -->
+      <div class="text-center mb-5">
+        <div class="mb-3" style="font-size:4rem;color:var(--ca-success);">
+          <i class="bi bi-check-circle-fill"></i>
+        </div>
+        <h1 class="fw-800" style="font-weight:800;">Order Confirmed!</h1>
+        <p class="text-muted fs-5">Thank you, <strong>{{ order.first_name }}</strong>! Your order has been placed.</p>
+        <p class="text-muted small">A confirmation email has been sent to <strong>{{ order.email }}</strong></p>
+      </div>
+
+      <!-- Order card -->
+      <div class="bg-white border rounded-4 shadow-sm overflow-hidden mb-4">
+        <div class="p-4 border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2"
+             style="background:var(--ca-light);">
+          <div>
+            <p class="text-muted small mb-0">Order Number</p>
+            <h5 class="fw-bold mb-0">#{{ order.pk }}</h5>
+          </div>
+          <div>
+            <p class="text-muted small mb-0">Date</p>
+            <p class="fw-600 mb-0" style="font-weight:600;">{{ order.created_at|date:"F j, Y" }}</p>
+          </div>
+          <div>
+            <p class="text-muted small mb-0">Status</p>
+            {% if order.status == "paid" %}
+            <span class="badge rounded-pill px-3 py-2" style="background:#d1fae5;color:#065f46;">Paid</span>
+            {% elif order.status == "pending" %}
+            <span class="badge rounded-pill px-3 py-2" style="background:#fef3c7;color:#92400e;">Pending Payment</span>
+            {% else %}
+            <span class="badge rounded-pill px-3 py-2 bg-secondary">{{ order.get_status_display }}</span>
+            {% endif %}
+          </div>
+          <div>
+            <p class="text-muted small mb-0">Total</p>
+            <h5 class="fw-bold mb-0" style="color:var(--ca-accent);">${{ order.total }}</h5>
+          </div>
+        </div>
+
+        <div class="p-4">
+          <table class="table table-sm mb-0">
+            <thead><tr class="text-muted small"><th>Product</th><th class="text-end">Qty</th><th class="text-end">Price</th></tr></thead>
+            <tbody>
+              {% for item in order.items.all %}
+              <tr>
+                <td class="fw-600" style="font-weight:600;">{{ item.product_name }}</td>
+                <td class="text-end text-muted">{{ item.quantity }}</td>
+                <td class="text-end fw-bold">${{ item.subtotal }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+            <tfoot class="border-top">
+              <tr><td colspan="2" class="text-end text-muted small">Subtotal</td><td class="text-end">${{ order.subtotal }}</td></tr>
+              {% if order.discount_amount %}
+              <tr class="text-success"><td colspan="2" class="text-end small">Discount</td><td class="text-end">-${{ order.discount_amount }}</td></tr>
+              {% endif %}
+              <tr><td colspan="2" class="text-end text-muted small">Tax</td><td class="text-end">${{ order.tax_amount }}</td></tr>
+              <tr class="fw-bold fs-6"><td colspan="2" class="text-end">Total</td><td class="text-end" style="color:var(--ca-accent);">${{ order.total }}</td></tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Pay now or actions -->
+      {% if order.status == "pending" %}
+      <div class="text-center mb-4">
+        <a href="{% url 'payments:checkout' order.pk %}" class="btn-add-to-cart-lg d-inline-block px-5">
+          <i class="bi bi-credit-card me-2"></i>Pay Now with Stripe
+        </a>
+        <p class="text-muted small mt-2"><i class="bi bi-shield-lock me-1"></i>Secured by Stripe</p>
+      </div>
+      {% endif %}
+
+      <div class="d-flex justify-content-center gap-3 flex-wrap">
+        <a href="{% url 'catalog:product_list' %}" class="btn-outline-ca">Continue Shopping</a>
+        {% if user.is_authenticated %}
+        <a href="{% url 'accounts:order_history' %}" class="btn-primary-ca">My Orders</a>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

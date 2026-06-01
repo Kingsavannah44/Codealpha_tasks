@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Login — CodeAlpha{% endblock %}
+{% block newsletter %}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-5 col-lg-4">
+      <div class="auth-card card">
+        <div class="auth-card-header">
+          <div style="font-size:2.5rem;margin-bottom:.5rem;"><i class="bi bi-bag-heart-fill" style="color:var(--ca-accent-2);"></i></div>
+          <h2>Welcome Back</h2>
+          <p>Sign in to your CodeAlpha account</p>
+        </div>
+        <div class="auth-card-body">
+          {% if form.non_field_errors %}
+          <div class="alert alert-danger">
+            <i class="bi bi-exclamation-circle me-2"></i>{{ form.non_field_errors|join:", " }}
+          </div>
+          {% endif %}
+          <form method="post" novalidate>
+            {% csrf_token %}
+            <div class="mb-3">
+              <label class="form-label">Email Address</label>
+              <input type="email" name="{{ form.username.html_name }}"
+                     class="form-control {% if form.username.errors %}is-invalid{% endif %}"
+                     placeholder="you@example.com" autofocus required>
+            </div>
+            <div class="mb-4">
+              <div class="d-flex justify-content-between">
+                <label class="form-label">Password</label>
+                <a href="{% url 'accounts:password_reset' %}" class="small" style="color:var(--ca-accent);">Forgot password?</a>
+              </div>
+              <input type="password" name="{{ form.password.html_name }}"
+                     class="form-control {% if form.password.errors %}is-invalid{% endif %}"
+                     placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn-primary-ca w-100 py-3 rounded-3 fw-bold">
+              Sign In <i class="bi bi-arrow-right ms-1"></i>
+            </button>
+          </form>
+          <p class="text-center mt-4 text-muted small">
+            Don't have an account?
+            <a href="{% url 'accounts:register' %}" style="color:var(--ca-accent);font-weight:600;">Create one free</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

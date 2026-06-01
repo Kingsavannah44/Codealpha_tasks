@@ -1,0 +1,16 @@
+Hi {{ order.first_name }},
+
+Thank you for your order at CodeAlpha!
+
+Order #{{ order.pk }}
+Status: {{ order.get_status_display }}
+Total: ${{ order.total }}
+
+Items:
+{% for item in order.items.all %}  - {{ item.product_name }} x{{ item.quantity }} — ${{ item.subtotal }}
+{% endfor %}
+
+View your order: {{ site_url }}/orders/{{ order.pk }}/
+
+Thanks,
+The CodeAlpha Team

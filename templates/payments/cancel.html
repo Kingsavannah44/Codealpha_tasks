@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Payment Cancelled — CodeAlpha{% endblock %}
+{% block newsletter %}{% endblock %}
+{% block content %}
+<div class="container py-5 text-center">
+  <div style="font-size:5rem;color:#ef4444;"><i class="bi bi-x-circle-fill"></i></div>
+  <h2 class="fw-800 mt-3" style="font-weight:800;">Payment Cancelled</h2>
+  <p class="text-muted fs-5">Your payment was not completed. Your order is still saved.</p>
+  <div class="d-flex justify-content-center gap-3 mt-4 flex-wrap">
+    <a href="{% url 'catalog:product_list' %}" class="btn-primary-ca">Continue Shopping</a>
+    <a href="{% url 'cart:detail' %}" class="btn-outline-ca">Back to Cart</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}My Orders — CodeAlpha{% endblock %}
+{% block newsletter %}{% endblock %}
+
+{% block content %}
+<div class="breadcrumb-wrap">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'catalog:home' %}">Home</a></li>
+        <li class="breadcrumb-item active">My Orders</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+
+<div class="container py-5">
+  <div class="row g-4">
+    <!-- Sidebar -->
+    <div class="col-md-3">
+      <div class="bg-white border rounded-4 shadow-sm overflow-hidden">
+        <div class="p-4 text-center border-bottom" style="background:linear-gradient(135deg,var(--ca-primary),#0f3460);">
+          <div class="rounded-circle d-inline-flex align-items-center justify-content-center fw-bold text-white mb-2"
+               style="width:60px;height:60px;background:var(--ca-accent);font-size:1.5rem;">
+            {{ user.first_name|first|upper|default:user.email|first|upper }}
+          </div>
+          <p class="text-white fw-bold mb-0">{{ user.get_full_name|default:user.username }}</p>
+          <p class="small mb-0" style="color:rgba(255,255,255,.6);">{{ user.email }}</p>
+        </div>
+        <div class="list-group list-group-flush rounded-0">
+          <a href="{% url 'accounts:profile' %}" class="list-group-item list-group-item-action py-3" style="border:none;">
+            <i class="bi bi-person me-2"></i>Profile
+          </a>
+          <a href="{% url 'accounts:order_history' %}" class="list-group-item list-group-item-action py-3 fw-600 active"
+             style="font-weight:600;border:none;">
+            <i class="bi bi-bag-check me-2"></i>My Orders
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Orders -->
+    <div class="col-md-9">
+      <h4 class="fw-bold mb-4">Order History</h4>
+      {% if orders %}
+      <div class="d-flex flex-column gap-3">
+        {% for order in orders %}
+        <div class="bg-white border rounded-4 shadow-sm p-4">
+          <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+            <div>
+              <h6 class="fw-bold mb-0">Order #{{ order.pk }}</h6>
+              <p class="text-muted small mb-0">{{ order.created_at|date:"F j, Y" }}</p>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+              {% if order.status == "paid" %}
+              <span class="badge rounded-pill px-3 py-2" style="background:#d1fae5;color:#065f46;">Paid</span>
+              {% elif order.status == "shipped" %}
+              <span class="badge rounded-pill px-3 py-2" style="background:#dbeafe;color:#1e40af;">Shipped</span>
+              {% elif order.status == "completed" %}
+              <span class="badge rounded-pill px-3 py-2" style="background:#d1fae5;color:#065f46;">Completed</span>
+              {% elif order.status == "cancelled" %}
+              <span class="badge rounded-pill px-3 py-2" style="background:#fee2e2;color:#991b1b;">Cancelled</span>
+              {% else %}
+              <span class="badge rounded-pill px-3 py-2" style="background:#fef3c7;color:#92400e;">Pending</span>
+              {% endif %}
+              <span class="fw-bold" style="color:var(--ca-accent);">${{ order.total }}</span>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            {% for item in order.items.all|slice:":3" %}
+            <span class="badge bg-light text-dark border px-2 py-1 small">{{ item.product_name }} ×{{ item.quantity }}</span>
+            {% endfor %}
+            {% if order.items.count > 3 %}
+            <span class="badge bg-light text-muted border px-2 py-1 small">+{{ order.items.count|add:"-3" }} more</span>
+            {% endif %}
+          </div>
+          <a href="{% url 'orders:detail' order.pk %}" class="btn-outline-ca btn-sm py-1 px-3" style="font-size:.85rem;">
+            View Details <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="text-center py-5 bg-white border rounded-4 shadow-sm">
+        <i class="bi bi-bag-x fs-1 text-muted"></i>
+        <h5 class="mt-3 fw-bold">No orders yet</h5>
+        <p class="text-muted">You haven't placed any orders. Start shopping!</p>
+        <a href="{% url 'catalog:product_list' %}" class="btn-primary-ca mt-2 d-inline-block">Shop Now</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

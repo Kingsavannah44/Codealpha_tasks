@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% block title %}Checkout — CodeAlpha{% endblock %}
+{% block newsletter %}{% endblock %}
+
+{% block content %}
+<div class="breadcrumb-wrap">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'catalog:home' %}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'cart:detail' %}">Cart</a></li>
+        <li class="breadcrumb-item active">Checkout</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+
+<div class="container py-5">
+  <!-- Steps indicator -->
+  <div class="d-flex align-items-center gap-2 mb-5 justify-content-center">
+    <span class="badge rounded-pill px-3 py-2" style="background:var(--ca-accent);">1 Cart</span>
+    <i class="bi bi-chevron-right text-muted"></i>
+    <span class="badge rounded-pill px-3 py-2 fw-bold" style="background:var(--ca-primary);color:#fff;">2 Details</span>
+    <i class="bi bi-chevron-right text-muted"></i>
+    <span class="badge rounded-pill px-3 py-2 bg-light text-muted">3 Payment</span>
+  </div>
+
+  <div class="row g-4">
+    <!-- Form -->
+    <div class="col-lg-7">
+      <form method="post" id="checkout-form" novalidate>
+        {% csrf_token %}
+
+        <div class="checkout-card">
+          <h5><i class="bi bi-person me-2" style="color:var(--ca-accent);"></i>Contact Information</h5>
+          <div class="mb-3">
+            <label class="form-label">Email Address *</label>
+            <input type="email" name="email" class="form-control {% if form.email.errors %}is-invalid{% endif %}"
+                   value="{{ form.email.value|default:'' }}" required placeholder="you@example.com">
+            {% if form.email.errors %}<div class="invalid-feedback">{{ form.email.errors|join:", " }}</div>{% endif %}
+          </div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">First Name *</label>
+              <input type="text" name="first_name" class="form-control {% if form.first_name.errors %}is-invalid{% endif %}"
+                     value="{{ form.first_name.value|default:'' }}" required>
+              {% if form.first_name.errors %}<div class="invalid-feedback">{{ form.first_name.errors|join:", " }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Last Name *</label>
+              <input type="text" name="last_name" class="form-control {% if form.last_name.errors %}is-invalid{% endif %}"
+                     value="{{ form.last_name.value|default:'' }}" required>
+              {% if form.last_name.errors %}<div class="invalid-feedback">{{ form.last_name.errors|join:", " }}</div>{% endif %}
+            </div>
+          </div>
+        </div>
+
+        <div class="checkout-card">
+          <h5><i class="bi bi-geo-alt me-2" style="color:var(--ca-accent);"></i>Shipping Address</h5>
+          <div class="mb-3">
+            <label class="form-label">Address Line 1 *</label>
+            <input type="text" name="address_line1" class="form-control {% if form.address_line1.errors %}is-invalid{% endif %}"
+                   value="{{ form.address_line1.value|default:'' }}" required placeholder="123 Main Street">
+            {% if form.address_line1.errors %}<div class="invalid-feedback">{{ form.address_line1.errors|join:", " }}</div>{% endif %}
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Address Line 2 <span class="text-muted">(optional)</span></label>
+            <input type="text" name="address_line2" class="form-control"
+                   value="{{ form.address_line2.value|default:'' }}" placeholder="Apartment, suite, unit…">
+          </div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">City *</label>
+              <input type="text" name="city" class="form-control {% if form.city.errors %}is-invalid{% endif %}"
+                     value="{{ form.city.value|default:'' }}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">State / Province *</label>
+              <input type="text" name="state" class="form-control {% if form.state.errors %}is-invalid{% endif %}"
+                     value="{{ form.state.value|default:'' }}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Postal Code *</label>
+              <input type="text" name="postal_code" class="form-control {% if form.postal_code.errors %}is-invalid{% endif %}"
+                     value="{{ form.postal_code.value|default:'' }}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Country *</label>
+              <input type="text" name="country" class="form-control {% if form.country.errors %}is-invalid{% endif %}"
+                     value="{{ form.country.value|default:'US' }}" required>
+            </div>
+          </div>
+        </div>
+
+        <div class="checkout-card">
+          <h5><i class="bi bi-tag me-2" style="color:var(--ca-accent);"></i>Coupon Code</h5>
+          <div class="input-group">
+            <input type="text" name="coupon_code" id="coupon-input"
+                   class="form-control {% if form.coupon_code.errors %}is-invalid{% endif %}"
+                   value="{{ form.coupon_code.value|default:'' }}"
+                   placeholder="Enter coupon code (e.g. WELCOME10)">
+            <button type="button" class="btn btn-outline-secondary px-4 fw-600" id="apply-coupon"
+                    style="font-weight:600;">Apply</button>
+          </div>
+          {% if form.coupon_code.errors %}
+          <div class="text-danger small mt-1">{{ form.coupon_code.errors|join:", " }}</div>
+          {% endif %}
+          <div id="coupon-msg" class="mt-2 small"></div>
+        </div>
+
+        <button type="submit" class="btn-primary-ca w-100 py-3 rounded-3 fw-bold fs-5">
+          <i class="bi bi-lock me-2"></i>Place Order Securely
+        </button>
+        <p class="text-center text-muted small mt-2">
+          <i class="bi bi-shield-check me-1"></i>Your information is encrypted and secure
+        </p>
+      </form>
+    </div>
+
+    <!-- Order summary -->
+    <div class="col-lg-5">
+      <div class="cart-summary-card sticky-top" style="top:80px;">
+        <h5 class="fw-bold mb-4">Your Order</h5>
+        {% for item in cart %}
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge rounded-pill px-2" style="background:var(--ca-accent);font-size:.7rem;">{{ item.quantity }}</span>
+            <span class="small fw-600" style="font-weight:600;">{{ item.product.name }}</span>
+          </div>
+          <span class="small fw-bold">${{ item.subtotal }}</span>
+        </div>
+        {% endfor %}
+        <hr>
+        <div class="d-flex justify-content-between text-muted small mb-2">
+          <span>Subtotal</span><span>${{ cart.subtotal }}</span>
+        </div>
+        <div class="d-flex justify-content-between text-muted small mb-2">
+          <span>Tax</span><span>${{ cart.tax }}</span>
+        </div>
+        <div class="d-flex justify-content-between text-muted small mb-3">
+          <span>Shipping</span>
+          <span class="text-success">{% if cart.subtotal >= 50 %}Free{% else %}TBD{% endif %}</span>
+        </div>
+        <div class="d-flex justify-content-between fw-bold fs-5">
+          <span>Total</span>
+          <span style="color:var(--ca-accent);">${{ cart.total }}</span>
+        </div>
+        <div class="mt-4 p-3 rounded-3" style="background:#f0fdf4;border:1px solid #bbf7d0;">
+          <p class="small mb-1 fw-600 text-success" style="font-weight:600;"><i class="bi bi-tag-fill me-1"></i>Try coupon codes:</p>
+          <p class="small text-muted mb-0"><strong>WELCOME10</strong> — 10% off &nbsp;|&nbsp; <strong>SAVE20</strong> — $20 off $100+</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('apply-coupon').addEventListener('click', async () => {
+  const code = document.getElementById('coupon-input').value.trim();
+  const msgEl = document.getElementById('coupon-msg');
+  if (!code) { msgEl.innerHTML = '<span class="text-muted">Please enter a coupon code.</span>'; return; }
+  try {
+    const res = await fetch('/api/coupons/validate/', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken')},
+      body: JSON.stringify({code, subtotal: '{{ cart.subtotal }}'})
+    });
+    const data = await res.json();
+    if (data.valid) {
+      msgEl.innerHTML = `<span class="text-success fw-600"><i class="bi bi-check-circle-fill me-1"></i>Coupon applied! You save <strong>$${data.discount}</strong></span>`;
+    } else {
+      msgEl.innerHTML = `<span class="text-danger"><i class="bi bi-x-circle me-1"></i>${data.message}</span>`;
+    }
+  } catch { msgEl.innerHTML = '<span class="text-danger">Could not validate coupon.</span>'; }
+});
+
+document.getElementById('checkout-form').addEventListener('submit', function(e) {
+  let valid = true;
+  this.querySelectorAll('[required]').forEach(f => {
+    if (!f.value.trim()) { f.classList.add('is-invalid'); valid = false; }
+    else f.classList.remove('is-invalid');
+  });
+  if (!valid) e.preventDefault();
+});
+</script>
+{% endblock %}

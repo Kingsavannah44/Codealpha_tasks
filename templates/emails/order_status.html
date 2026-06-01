@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html>
+<body style="font-family:sans-serif;max-width:600px;margin:auto;padding:20px;">
+  <h2 style="color:#f0ad00;">Order Update — CodeAlpha</h2>
+  <p>Hi {{ order.first_name }},</p>
+  <p>Your order <strong>#{{ order.pk }}</strong> is now <strong>{{ order.get_status_display }}</strong>.</p>
+  <p><a href="{{ site_url }}/orders/{{ order.pk }}/" style="background:#f0ad00;padding:10px 20px;text-decoration:none;color:#000;border-radius:4px;">View Order</a></p>
+  <p style="color:#6c757d;font-size:12px;">CodeAlpha — www.codealpha.tech</p>
+</body>
+</html>

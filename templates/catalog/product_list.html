@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Shop All Products — CodeAlpha{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<div class="breadcrumb-wrap">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'catalog:home' %}">Home</a></li>
+        <li class="breadcrumb-item active">Shop</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+
+<div class="container py-5">
+  <div class="row g-4">
+
+    <!-- Sidebar -->
+    <aside class="col-lg-3">
+      <div class="sticky-top" style="top:80px;">
+
+        <!-- Category filter -->
+        <div class="bg-white border rounded-4 p-4 mb-3 shadow-sm">
+          <h6 class="fw-700 mb-3" style="font-weight:700;">Categories</h6>
+          <ul class="list-unstyled mb-0">
+            <li class="mb-2">
+              <a href="{% url 'catalog:product_list' %}{% if query %}?q={{ query }}{% endif %}"
+                 class="d-flex justify-content-between align-items-center text-decoration-none
+                        {% if not current_category %}fw-bold text-danger{% else %}text-muted{% endif %}">
+                <span>All Products</span>
+                <span class="badge bg-light text-muted rounded-pill">{{ products|length }}</span>
+              </a>
+            </li>
+            {% for cat in categories %}
+            <li class="mb-2">
+              <a href="?category={{ cat.slug }}{% if query %}&q={{ query }}{% endif %}"
+                 class="d-flex justify-content-between align-items-center text-decoration-none
+                        {% if current_category == cat.slug %}fw-bold{% else %}text-muted{% endif %}"
+                 style="{% if current_category == cat.slug %}color:var(--ca-accent)!important;{% endif %}">
+                <span>{{ cat.name }}</span>
+                <span class="badge bg-light text-muted rounded-pill">{{ cat.products.count }}</span>
+              </a>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <!-- Price filter hint -->
+        <div class="bg-white border rounded-4 p-4 shadow-sm">
+          <h6 class="fw-700 mb-3" style="font-weight:700;">Sort by Price</h6>
+          <div class="d-flex flex-column gap-2">
+            <a href="?{% if current_category %}category={{ current_category }}&{% endif %}sort=price{% if query %}&q={{ query }}{% endif %}"
+               class="text-decoration-none small {% if sort == 'price' %}fw-bold{% else %}text-muted{% endif %}"
+               style="{% if sort == 'price' %}color:var(--ca-accent)!important;{% endif %}">
+              <i class="bi bi-arrow-up me-1"></i> Price: Low to High
+            </a>
+            <a href="?{% if current_category %}category={{ current_category }}&{% endif %}sort=-price{% if query %}&q={{ query }}{% endif %}"
+               class="text-decoration-none small {% if sort == '-price' %}fw-bold{% else %}text-muted{% endif %}"
+               style="{% if sort == '-price' %}color:var(--ca-accent)!important;{% endif %}">
+              <i class="bi bi-arrow-down me-1"></i> Price: High to Low
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+
+    <!-- Product grid -->
+    <div class="col-lg-9">
+      <!-- Toolbar -->
+      <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+          {% if query %}
+          <h1 class="h5 fw-bold mb-0">Results for "<span style="color:var(--ca-accent);">{{ query }}</span>"</h1>
+          {% elif current_category %}
+          <h1 class="h5 fw-bold mb-0">{{ current_category|title }}</h1>
+          {% else %}
+          <h1 class="h5 fw-bold mb-0">All Products</h1>
+          {% endif %}
+          <p class="text-muted small mb-0">{{ products|length }} product{{ products|length|pluralize }} found</p>
+        </div>
+        <form method="get" class="d-flex align-items-center gap-2">
+          {% if current_category %}<input type="hidden" name="category" value="{{ current_category }}">{% endif %}
+          {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+          <label class="text-muted small mb-0">Sort:</label>
+          <select name="sort" class="form-select form-select-sm rounded-pill" style="width:auto;"
+                  onchange="this.form.submit()" aria-label="Sort products">
+            <option value="-created_at" {% if sort == "-created_at" %}selected{% endif %}>Newest</option>
+            <option value="price"       {% if sort == "price" %}selected{% endif %}>Price ↑</option>
+            <option value="-price"      {% if sort == "-price" %}selected{% endif %}>Price ↓</option>
+            <option value="name"        {% if sort == "name" %}selected{% endif %}>Name A–Z</option>
+          </select>
+        </form>
+      </div>
+
+      {% if products %}
+      <div class="row g-4">
+        {% for product in products %}
+        <div class="col-6 col-md-4">
+          {% include "catalog/_product_card.html" with product=product %}
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="text-center py-5">
+        <img src="https://images.unsplash.com/photo-1584824486509-112e4181ff6b?w=300&q=60"
+             alt="No results" class="rounded-4 mb-4" style="width:200px;opacity:.6;">
+        <h4 class="fw-bold">No products found</h4>
+        <p class="text-muted">Try a different search or browse all categories.</p>
+        <a href="{% url 'catalog:product_list' %}" class="btn-primary-ca">Clear Filters</a>
+      </div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}

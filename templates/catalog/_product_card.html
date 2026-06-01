@@ -1,0 +1,124 @@
+{% load static %}
+{% comment %}
+  Unsplash image map by product slug keywords.
+  Falls back to a category-based image if no product image uploaded.
+{% endcomment %}
+
+{% with slug=product.slug cat=product.category.slug %}
+<div class="product-card">
+  <div class="product-card-img-wrap">
+    <a href="{% url 'catalog:product_detail' product.slug %}">
+      {% if product.primary_image %}
+        <img src="{{ product.primary_image.image.url }}"
+             alt="{{ product.primary_image.alt_text|default:product.name }}"
+             loading="lazy">
+      {% else %}
+        {# Unsplash images keyed by slug keywords #}
+        {% if "headphone" in slug or "headphones" in slug %}
+          <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500&q=75" alt="{{ product.name }}" loading="lazy">
+        {% elif "keyboard" in slug %}
+          <img src="https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=500&q=75" alt="{{ product.name }}" loading="lazy">
+        {% elif "hub" in slug or "usb" in slug %}
+          <img src="https://images.unsplash.com/photo-1625895197185-efcec01cffe0?w=500&q=75" alt="{{ product.name }}" loading="lazy">
+        {% elif "speaker" in slug %}
+          <img src="https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=500&q=75" alt="{{ product.name }}" loading="lazy">
+        {% elif "watch" in slug %}
+          <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&q=75" alt="{{ product.name }}" loading="lazy">
+        {% elif "webcam" in slug or "camera" in slug %}
+          <img src="https://images.unsplash.com/photo-1587826080692-f439cd0b70da?w=500&q=75" alt="{{ product.name }}" loading="lazy">
+        {% elif "lamp" in slug or "desk" in slug %}
+          <img src="https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=500&q=75" alt="{{ product.name }}" loading="lazy">
+        {% elif "t-shirt" in slug or "shirt" in slug %}
+          <img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=500&q=75" alt="{{ product.name }}" loading="lazy">
+        {% elif "chino" in slug or "trouser" in slug or "pant" in slug %}
+          <img src="https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=500&q=75" alt="{{ product.name }}" loading="lazy">
+        {% elif "hoodie" in slug or "sweatshirt" in slug %}
+          <img src="https://images.unsplash.com/photo-1556821840-3a63f15732ce?w=500&q=75" alt="{{ product.name }}" loading="lazy">
+        {% elif "sneaker" in slug or "shoe" in slug or "running" in slug %}
+          <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&q=75" alt="{{ product.name }}" loading="lazy">
+        {% elif "belt" in slug %}
+          <img src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=500&q=75" alt="{{ product.name }}" loading="lazy">
+        {% elif "beanie" in slug or "hat" in slug %}
+          <img src="https://images.unsplash.com/photo-1576871337622-98d48d1cf531?w=500&q=75" alt="{{ product.name }}" loading="lazy">
+        {% elif "mug" in slug or "coffee" in slug %}
+          <img src="https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?w=500&q=75" alt="{{ product.name }}" loading="lazy">
+        {% elif "cutting" in slug or "board" in slug %}
+          <img src="https://images.unsplash.com/photo-1556909172-54557c7e4fb7?w=500&q=75" alt="{{ product.name }}" loading="lazy">
+        {% elif "candle" in slug %}
+          <img src="https://images.unsplash.com/photo-1602607144535-11be3d5e5e5e?w=500&q=75" alt="{{ product.name }}" loading="lazy">
+        {% elif "plant" in slug or "pot" in slug %}
+          <img src="https://images.unsplash.com/photo-1485955900006-10f4d324d411?w=500&q=75" alt="{{ product.name }}" loading="lazy">
+        {% elif "bottle" in slug or "water" in slug %}
+          <img src="https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=500&q=75" alt="{{ product.name }}" loading="lazy">
+        {% elif "pillow" in slug %}
+          <img src="https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?w=500&q=75" alt="{{ product.name }}" loading="lazy">
+        {% elif "frame" in slug or "photo" in slug %}
+          <img src="https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=500&q=75" alt="{{ product.name }}" loading="lazy">
+        {% elif cat == "electronics" %}
+          <img src="https://images.unsplash.com/photo-1498049794561-7780e7231661?w=500&q=75" alt="{{ product.name }}" loading="lazy">
+        {% elif cat == "clothing" %}
+          <img src="https://images.unsplash.com/photo-1445205170230-053b83016050?w=500&q=75" alt="{{ product.name }}" loading="lazy">
+        {% else %}
+          <img src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=500&q=75" alt="{{ product.name }}" loading="lazy">
+        {% endif %}
+      {% endif %}
+    </a>
+
+    <!-- Badges -->
+    {% if product.compare_price %}
+    <span class="product-badge badge-sale">-{{ product.discount_percent }}%</span>
+    {% endif %}
+
+    <!-- Quick actions -->
+    <div class="product-card-actions">
+      <a href="{% url 'catalog:product_detail' product.slug %}"
+         class="product-card-action-btn" title="Quick view">
+        <i class="bi bi-eye"></i>
+      </a>
+      {% if product.in_stock %}
+      <button class="product-card-action-btn add-to-cart-btn"
+              data-product-id="{{ product.id }}" title="Add to cart">
+        <i class="bi bi-bag-plus"></i>
+      </button>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="product-card-body">
+    <p class="product-category-tag">{{ product.category.name }}</p>
+    <h3 class="product-name">
+      <a href="{% url 'catalog:product_detail' product.slug %}">{{ product.name }}</a>
+    </h3>
+
+    {% if product.average_rating %}
+    <div class="product-rating d-flex align-items-center gap-1">
+      {% for i in "12345" %}
+        {% if forloop.counter <= product.average_rating %}
+        <i class="bi bi-star-fill" style="color:#f59e0b;font-size:.75rem;"></i>
+        {% else %}
+        <i class="bi bi-star" style="color:#d1d5db;font-size:.75rem;"></i>
+        {% endif %}
+      {% endfor %}
+      <span class="product-rating-count">({{ product.review_count }})</span>
+    </div>
+    {% endif %}
+
+    <div class="product-price-wrap">
+      <span class="product-price">${{ product.price }}</span>
+      {% if product.compare_price %}
+      <span class="product-compare-price">${{ product.compare_price }}</span>
+      {% endif %}
+    </div>
+
+    {% if product.in_stock %}
+    <button class="btn-add-cart add-to-cart-btn" data-product-id="{{ product.id }}">
+      <i class="bi bi-bag-plus"></i> Add to Cart
+    </button>
+    {% else %}
+    <button class="btn-add-cart" disabled>
+      <i class="bi bi-x-circle"></i> Out of Stock
+    </button>
+    {% endif %}
+  </div>
+</div>
+{% endwith %}

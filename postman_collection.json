@@ -1,0 +1,143 @@
+{
+  "info": {
+    "name": "CodeAlpha API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "base_url", "value": "http://localhost"},
+    {"key": "access_token", "value": ""}
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/auth/register/",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\"email\":\"user@example.com\",\"username\":\"user1\",\"first_name\":\"John\",\"last_name\":\"Doe\",\"password\":\"securepass123\",\"password2\":\"securepass123\"}"}
+          }
+        },
+        {
+          "name": "Get Token",
+          "event": [{"listen": "test", "script": {"exec": ["pm.environment.set('access_token', pm.response.json().access);"]}}],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/auth/token/",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\"username\":\"user@example.com\",\"password\":\"securepass123\"}"}
+          }
+        },
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/auth/profile/",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "List Products",
+          "request": {"method": "GET", "url": "{{base_url}}/api/products/"}
+        },
+        {
+          "name": "List Products (filtered)",
+          "request": {"method": "GET", "url": "{{base_url}}/api/products/?category=electronics&sort=-price"}
+        },
+        {
+          "name": "Get Product",
+          "request": {"method": "GET", "url": "{{base_url}}/api/products/1/"}
+        },
+        {
+          "name": "List Categories",
+          "request": {"method": "GET", "url": "{{base_url}}/api/categories/"}
+        }
+      ]
+    },
+    {
+      "name": "Cart",
+      "item": [
+        {
+          "name": "Get Cart",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/cart/",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}]
+          }
+        },
+        {
+          "name": "Add to Cart",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/cart/",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\"product_id\": 1, \"quantity\": 2}"}
+          }
+        },
+        {
+          "name": "Update Cart Item",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/api/cart/1/",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\"quantity\": 3}"}
+          }
+        },
+        {
+          "name": "Remove Cart Item",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/api/cart/1/",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Checkout & Orders",
+      "item": [
+        {
+          "name": "Validate Coupon",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/coupons/validate/",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\"code\": \"WELCOME10\", \"subtotal\": \"100.00\"}"}
+          }
+        },
+        {
+          "name": "Checkout (create order)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/checkout/",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}, {"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\"email\":\"user@example.com\",\"first_name\":\"John\",\"last_name\":\"Doe\",\"address_line1\":\"123 Main St\",\"city\":\"Springfield\",\"state\":\"IL\",\"postal_code\":\"62701\",\"country\":\"US\",\"coupon_code\":\"WELCOME10\"}"}
+          }
+        },
+        {
+          "name": "List Orders",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/orders/",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}]
+          }
+        },
+        {
+          "name": "Get Order",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/orders/1/",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}]
+          }
+        }
+      ]
+    }
+  ]
+}

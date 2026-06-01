@@ -1,0 +1,8 @@
+Hi {{ order.first_name }},
+
+Your order #{{ order.pk }} status has been updated to: {{ order.get_status_display }}
+
+View your order: {{ site_url }}/orders/{{ order.pk }}/
+
+Thanks,
+The CodeAlpha Team

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Order #{{ order.pk }} — CodeAlpha{% endblock %}
+{% block newsletter %}{% endblock %}
+
+{% block content %}
+<div class="breadcrumb-wrap">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'catalog:home' %}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'accounts:order_history' %}">My Orders</a></li>
+        <li class="breadcrumb-item active">Order #{{ order.pk }}</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <h1 class="fw-800 mb-0" style="font-weight:800;">Order #{{ order.pk }}</h1>
+      <p class="text-muted mb-0">Placed {{ order.created_at|date:"F j, Y, g:i a" }}</p>
+    </div>
+    {% if order.status == "paid" %}
+    <span class="badge rounded-pill px-4 py-2 fs-6" style="background:#d1fae5;color:#065f46;">Paid</span>
+    {% elif order.status == "shipped" %}
+    <span class="badge rounded-pill px-4 py-2 fs-6" style="background:#dbeafe;color:#1e40af;">Shipped</span>
+    {% elif order.status == "completed" %}
+    <span class="badge rounded-pill px-4 py-2 fs-6" style="background:#d1fae5;color:#065f46;">Completed</span>
+    {% elif order.status == "cancelled" %}
+    <span class="badge rounded-pill px-4 py-2 fs-6" style="background:#fee2e2;color:#991b1b;">Cancelled</span>
+    {% else %}
+    <span class="badge rounded-pill px-4 py-2 fs-6" style="background:#fef3c7;color:#92400e;">Pending Payment</span>
+    {% endif %}
+  </div>
+
+  <div class="row g-4">
+    <div class="col-md-8">
+      <div class="bg-white border rounded-4 shadow-sm p-4 mb-4">
+        <h5 class="fw-bold mb-3">Items Ordered</h5>
+        <table class="table table-sm">
+          <thead class="text-muted small"><tr><th>Product</th><th>SKU</th><th class="text-end">Qty</th><th class="text-end">Price</th></tr></thead>
+          <tbody>
+            {% for item in order.items.all %}
+            <tr>
+              <td class="fw-600" style="font-weight:600;">{{ item.product_name }}</td>
+              <td class="text-muted small">{{ item.product_sku }}</td>
+              <td class="text-end">{{ item.quantity }}</td>
+              <td class="text-end fw-bold">${{ item.subtotal }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot class="border-top">
+            <tr><td colspan="3" class="text-end text-muted small">Subtotal</td><td class="text-end">${{ order.subtotal }}</td></tr>
+            {% if order.discount_amount %}<tr class="text-success"><td colspan="3" class="text-end small">Discount</td><td class="text-end">-${{ order.discount_amount }}</td></tr>{% endif %}
+            <tr><td colspan="3" class="text-end text-muted small">Tax</td><td class="text-end">${{ order.tax_amount }}</td></tr>
+            <tr class="fw-bold"><td colspan="3" class="text-end">Total</td><td class="text-end" style="color:var(--ca-accent);">${{ order.total }}</td></tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="bg-white border rounded-4 shadow-sm p-4 mb-3">
+        <h5 class="fw-bold mb-3">Shipping To</h5>
+        <p class="fw-600 mb-1" style="font-weight:600;">{{ order.get_full_name }}</p>
+        <p class="text-muted mb-1">{{ order.address_line1 }}</p>
+        {% if order.address_line2 %}<p class="text-muted mb-1">{{ order.address_line2 }}</p>{% endif %}
+        <p class="text-muted mb-1">{{ order.city }}, {{ order.state }} {{ order.postal_code }}</p>
+        <p class="text-muted mb-0">{{ order.country }}</p>
+      </div>
+      <a href="{% url 'accounts:order_history' %}" class="btn-outline-ca d-block text-center">
+        <i class="bi bi-arrow-left me-1"></i>Back to Orders
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}
